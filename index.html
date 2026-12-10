@@ -3,84 +3,174 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SASi Drive map</title>
+<title>SASi map: where everything lives</title>
 <style>
-body{margin:0;background:#0b0b0b;color:#eee;font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:860px;margin:0 auto;padding:40px 20px 80px}
-h1{font-size:28px;margin:0 0 4px}h1 span{color:#d4a72c}
-p.sub{color:#aaa;margin:0 0 28px}
-h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:#d4a72c;margin:32px 0 10px}
-a{color:#eee;text-decoration:none;border-bottom:1px solid #d4a72c55}a:hover{color:#d4a72c}
-ul.tree,ul.tree ul{list-style:none;margin:0;padding-left:22px;border-left:1px solid #2a2a2a}
-ul.tree{padding-left:0;border:0}
-li{margin:3px 0}
-summary{cursor:pointer}summary::marker{color:#d4a72c}
-.f::before{content:"\1F4C1  "}.d::before{content:"\1F4C4  ";opacity:.7}
-.n{color:#888;font-size:13px;margin-left:6px}
-table{border-collapse:collapse;width:100%}td{padding:6px 8px;border-bottom:1px solid #222;vertical-align:top}td:first-child{color:#d4a72c;white-space:nowrap}
-footer{margin-top:40px;color:#666;font-size:13px}
+:root{--bg:#0b0b0b;--fg:#ececec;--dim:#8a8a8a;--gold:#d4a72c;--line:#3a3a3a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:fixed;top:0;left:0;right:0;z-index:2;padding:16px 22px 12px;background:linear-gradient(var(--bg) 70%,transparent)}
+h1{margin:0;font-size:22px;letter-spacing:.01em}h1 span{color:var(--gold)}
+.sub{color:var(--dim);margin:2px 0 10px;font-size:13px}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+button,.pill{background:#161616;color:var(--fg);border:1px solid #2c2c2c;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;cursor:pointer;text-decoration:none}
+button:hover,.pill:hover{border-color:var(--gold);color:var(--gold)}
+#tree{position:fixed;inset:0}
+svg{width:100%;height:100%;cursor:grab}svg:active{cursor:grabbing}
+.link{fill:none;stroke:var(--line);stroke-width:1.4px}
+.node circle{stroke:var(--gold);stroke-width:1.6px}
+.node g text{cursor:default}
+.node text{fill:var(--fg);font-size:13px;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.node.depth0 text{font-size:17px;font-weight:600}
+.node.depth1 text{font-size:15px;font-weight:600;fill:var(--gold)}
+.node a text{text-decoration:underline;text-decoration-color:#d4a72c88}
+.node a:hover text{fill:var(--gold)}
+.note{fill:var(--dim)!important;font-size:11.5px!important;font-weight:400!important}
+#tip{position:fixed;z-index:3;pointer-events:none;background:#161616;border:1px solid #2c2c2c;border-radius:8px;padding:6px 10px;font-size:12.5px;color:var(--fg);max-width:320px;opacity:0;transition:opacity .12s}
+#guide{position:fixed;right:18px;bottom:18px;z-index:2;width:min(360px,calc(100% - 36px));background:#121212ee;border:1px solid #262626;border-radius:12px;padding:12px 14px;font-size:12.5px}
+#guide h2{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+#guide p{margin:4px 0;color:#cfcfcf}#guide b{color:var(--fg);font-weight:600}
+#guide.closed p{display:none}
 </style>
 </head>
 <body>
-<main>
-<h1>Stone Arch Silicon <span>Drive map</span></h1>
-<p class="sub">Where everything lives in the SASi Google Drive. Links open in Drive and only work if you already have access.</p>
-
-<h2>Where do I put...</h2>
-<table>
-<tr><td>Meeting slides</td><td>02 Meetings, made from the meeting template and named with the meeting date</td></tr>
-<tr><td>Your project's docs</td><td>04 Projects, in your group's folder (ask an officer if your group doesn't have one yet)</td></tr>
-<tr><td>Subteam material</td><td>03 Subteams, in the [ST] folder for your subteam</td></tr>
-<tr><td>Forms and sign-ups</td><td>01 Club, Forms</td></tr>
-<tr><td>Sponsor material</td><td>05 Sponsors and Outreach</td></tr>
-</table>
-
-<h2>Folder tree</h2>
-<ul class="tree" id="tree"></ul>
-
-<footer>Maintained by the SASi officers. Last updated December 10, 2026.</footer>
-</main>
+<header>
+<h1>Stone Arch Silicon <span>map</span></h1>
+<div class="sub">Everything SASi keeps, in one tree. Click a gold dot to open or close a branch, click a name to go there, drag to move, scroll to zoom. Drive links only open if you already have access.</div>
+<div class="bar"><button id="b1">Main branches</button><button id="b2">Open everything</button><button id="b3">Recenter</button><button id="b4">Where do I put...</button></div>
+</header>
+<div id="tree"></div>
+<div id="tip"></div>
+<div id="guide" class="closed"><h2>Where do I put...</h2>
+<p><b>Meeting slides</b>, Drive, 02 Meetings, made from the meeting template.</p>
+<p><b>Your project's docs</b>, Drive, 04 Projects, your group's folder. Share files with sasi@umn.edu and put your team name in the email subject.</p>
+<p><b>Your project's code</b>, a repo in the Stone-Arch-Silicon GitHub org. Run the tools on the ECE servers.</p>
+<p><b>Anything made with the TSMC PDKs</b>, only on the ECE servers. Never on GitHub or Drive.</p>
+<p><b>Subteam material</b>, Drive, 03 Subteams, your [ST] folder.</p>
+<p><b>Tutorials and course content</b>, the matching *_101 repo on GitHub, and EDA tool guides on Canvas.</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
-const F=id=>"https://drive.google.com/drive/folders/"+id;
-// [name, folderId or "", note, children]
-const T=[["Stone Arch Silicon (SASi)","1ItyWd1VZCyXgebDKdZamkcN589r8ALWa","shared club root",[
- ["01 Club","1UMLtXUYuXHI-FSQvg9fs7oQn-BPjSTa4","club admin",[
-  ["Docs","1B7DN2KeZJd2lCPlO9eClqd8RJFV3_Yz3","",[["SASi Constitution"],["Sasi Master Document"],["SASi Weekly Newsletter, ASIC Network + SASi"]]],
-  ["Forms","1TgVlFHnyPHYl_pefUYHs0AEmHnOwkyDi","attendance, RSVPs, registration, group sign-ups and their responses"],
-  ["Membership Database","1IKX8fSPKFq3m7k-UL5NRyRoDtnpicy4a","member and contact lists"],
-  ["Resume Upload (File responses)","1G16o7zUqpwSTBdAMpAxZsrPPsi45cjfqJbQat2D4KwF9ZEwXsN1QmS2VWZZrzb1hqQu2mi-0","resumes from the resume form"],
-  ["Useful_links"],["UMN UMTUA Exhibit B.pdf"],["Club logos (png, svg)"]]],
- ["02 Meetings","1ld3VnPL8ldjw4Lh1JWFj7I8_28mApe2D","general meetings",[
-  ["[MASTER] Stone Arch Silicon Rolling Agenda"],["Stone Arch Silicon, Meeting Template"],
-  ["Meeting decks","","11/5, 11/12, 11/19, 12/03"],
-  ["Slidedecks","1fxUeTf6Gp-tHG95x1D1d4fdC38uJhusf","kickoff and early-fall decks"],
-  ["External Meeting Recordings","1BZvQbX41YbUUyGm92BmMOTSy2reXZ7m_"]]],
- ["03 Subteams","1JhhW1_P0A5u26o0Ox5dqVj0tZzIyzo02RaFq-wLYSR86GTixvbvuFXDrgwgGTz9ETKyzUhq0","one folder per subteam, each with a [MASTER] doc",[
-  ["[ST] Analog","1apcIqrcL5mH0451zSGTF6yNsbrofulb0"],["[ST] Physical Design","1F7JhLPNl0rCHWJhQ1pHSpXUccRmyTQWW"],
-  ["[ST] RTL","1KmcPRLpsLi84TAZhI0hz2HN16pCOGDsc"],["[ST] Verification","1ER1ggqC_jctsdbx1RsRMRPJ8p8VLlf4t"]]],
- ["04 Projects","13Dde8VzUBJq0ewei_eK0TYtRwqU0g3Q9","one folder per project group, with shortcuts to their slides",[
-  ["AND - TouchSynth","1b7WoOySI5GSL5URm8e5CujYVKxKgJFgk","capacitive-touch synth, SKY130"],
-  ["BS Technologies - SPI Controller","1hbxhTa3at1uB8IwDpAYU5aaD3VuXPZqh","SKY130"],
-  ["DDP - 4x4 Systolic Array","1uHQw1b8i90eJEo7loGtCDCwMNtPEWmZg","int8 array + DRAM controller, code in GitHub systolic4x4 (private)"],
-  ["OneGate","1XjF-WbTzk-1sWT21-mjkb2hra1Gvieno","CPU with one arithmetic instruction, TSMC 180"],
-  ["Posit8 - UROP","1euWSst70VYgmfYCdVgv7fxVoodhZqOfC","8-bit posit unit, code in GitHub posit8 (private)"],
-  ["Ramji - Temp Sensor CPU","1tBwZxI3dJ7G96tz9JQWJoc6wz1RPLFsp","SKY130"],
-  ["StimRight - Neuro-Stim","1cb4yOFzcdpPWsfuP7Na2XYWC0D67eVO0","SKY130"],
-  ["Strong Silicon - EMG Monitor","1mB2I_c86OJttovZCi2gTUi46p6GSd8oW","RMS and FFT for EMG, SKY130"],
-  ["SUPERCELL - ID Mapper","1ZaZ02oEfON3MNp8nXjMqn9NtTXXVR09B","TSMC 180"],
-  ["tiny NPU","15z4S0bmTV1AAi1ezVfPIlX9_SzU6-7t_","SKY130"],
-  ["UROPs","1ZmoTPBiIIXFo-3x-dnqjnLkyMIvBVuvg","UROP planning docs"]]],
- ["05 Sponsors and Outreach","1vAr3tfZynta4PV3FoxDf2sNCeOVkASJ0","",[
-  ["Reach out standards (folder)"],["Sponsorship packet"],["Sponsorship tracking"],["Lab Equipment"],
-  ["SASi and ASIC Network Sponsor Pitch.pptx"],["SASi One Pager"]]],
- ["06 ASIC Network","1pZOTcUXa2T4t9_Gz9A3vvP0DH65kEgzz","",[["ASIC Network Website Data"]]]]]];
-function node(n,top){const[name,id,note,kids]=n;const li=document.createElement("li");
- const label=(id?`<a href="${F(id)}" target="_blank" rel="noopener">${name}</a>`:name)+(note?`<span class="n">${note}</span>`:"");
- if(kids&&kids.length){li.innerHTML=`<details${top?" open":""}><summary class="f">${label}</summary><ul></ul></details>`;
-  const ul=li.querySelector("ul");kids.forEach(k=>ul.appendChild(node(k,false)));}
- else li.innerHTML=`<span class="${id?"f":"d"}">${label}</span>`;return li;}
-const root=document.getElementById("tree");T.forEach(n=>root.appendChild(node(n,true)));
-root.querySelectorAll(":scope > li > details > ul > li > details").forEach(d=>d.open=true);
+const D=id=>"https://drive.google.com/drive/folders/"+id, G=r=>"https://github.com/Stone-Arch-Silicon/"+r, P=r=>"https://stone-arch-silicon.github.io/"+r+"/";
+// n(name, url, note, children)
+const n=(name,url,note,children)=>({name,url,note,children});
+const data=n("Stone Arch Silicon",P("stone-arch-silicon"),"UMN's ASIC design club",[
+ n("Google Drive",D("1ItyWd1VZCyXgebDKdZamkcN589r8ALWa"),"sasi@umn.edu, folder Stone Arch Silicon (SASi)",[
+  n("00 README (start here)","https://docs.google.com/document/d/1GQWC-7x_ZSqPe8o7TGb_hfh-BN25NiyiTOWf9d6g5ns/edit"),
+  n("01 Club",D("1UMLtXUYuXHI-FSQvg9fs7oQn-BPjSTa4"),"club admin",[
+   n("Docs",D("1B7DN2KeZJd2lCPlO9eClqd8RJFV3_Yz3"),"constitution, master document, newsletter"),
+   n("Forms",D("1TgVlFHnyPHYl_pefUYHs0AEmHnOwkyDi"),"attendance, RSVPs, sign-ups and responses"),
+   n("Membership Database",D("1IKX8fSPKFq3m7k-UL5NRyRoDtnpicy4a"),"member and contact lists"),
+   n("Resume Upload",D("1G16o7zUqpwSTBdAMpAxZsrPPsi45cjfqJbQat2D4KwF9ZEwXsN1QmS2VWZZrzb1hqQu2mi-0"),"resume form responses"),
+   n("Useful_links, UMTUA Exhibit B, logos",null,"loose files")]),
+  n("02 Meetings",D("1ld3VnPL8ldjw4Lh1JWFj7I8_28mApe2D"),"general meetings",[
+   n("Meeting decks + template",null,"one deck per meeting, from the template"),
+   n("Rolling Agenda",null,"[MASTER] agenda doc"),
+   n("Slidedecks",D("1fxUeTf6Gp-tHG95x1D1d4fdC38uJhusf"),"kickoff and early-fall decks"),
+   n("External Meeting Recordings",D("1BZvQbX41YbUUyGm92BmMOTSy2reXZ7m_"))]),
+  n("03 Subteams",D("1JhhW1_P0A5u26o0Ox5dqVj0tZzIyzo02RaFq-wLYSR86GTixvbvuFXDrgwgGTz9ETKyzUhq0"),"one [ST] folder per subteam",[
+   n("[ST] Analog",D("1apcIqrcL5mH0451zSGTF6yNsbrofulb0")),n("[ST] Physical Design",D("1F7JhLPNl0rCHWJhQ1pHSpXUccRmyTQWW")),
+   n("[ST] RTL",D("1KmcPRLpsLi84TAZhI0hz2HN16pCOGDsc")),n("[ST] Verification",D("1ER1ggqC_jctsdbx1RsRMRPJ8p8VLlf4t"))]),
+  n("04 Projects",D("13Dde8VzUBJq0ewei_eK0TYtRwqU0g3Q9"),"one folder per project group",[
+   n("AND - TouchSynth",D("1b7WoOySI5GSL5URm8e5CujYVKxKgJFgk"),"capacitive-touch synth, SKY130"),
+   n("BS Technologies - SPI Controller",D("1hbxhTa3at1uB8IwDpAYU5aaD3VuXPZqh"),"SKY130"),
+   n("DDP - 4x4 Systolic Array",D("1uHQw1b8i90eJEo7loGtCDCwMNtPEWmZg"),"code in GitHub systolic4x4"),
+   n("OneGate",D("1XjF-WbTzk-1sWT21-mjkb2hra1Gvieno"),"CPU with one arithmetic instruction, TSMC 180"),
+   n("Posit8 - UROP",D("1euWSst70VYgmfYCdVgv7fxVoodhZqOfC"),"code in GitHub posit8"),
+   n("Ramji - Temp Sensor CPU",D("1tBwZxI3dJ7G96tz9JQWJoc6wz1RPLFsp"),"SKY130"),
+   n("StimRight - Neuro-Stim",D("1cb4yOFzcdpPWsfuP7Na2XYWC0D67eVO0"),"SKY130"),
+   n("Strong Silicon - EMG Monitor",D("1mB2I_c86OJttovZCi2gTUi46p6GSd8oW"),"RMS and FFT for EMG, SKY130"),
+   n("SUPERCELL - ID Mapper",D("1ZaZ02oEfON3MNp8nXjMqn9NtTXXVR09B"),"TSMC 180"),
+   n("tiny NPU",D("15z4S0bmTV1AAi1ezVfPIlX9_SzU6-7t_"),"SKY130"),
+   n("UROPs",D("1ZmoTPBiIIXFo-3x-dnqjnLkyMIvBVuvg"),"UROP planning docs")]),
+  n("05 Sponsors and Outreach",D("1vAr3tfZynta4PV3FoxDf2sNCeOVkASJ0"),"packet, tracking, pitch deck, one pager, lab equipment"),
+  n("06 ASIC Network",D("1pZOTcUXa2T4t9_Gz9A3vvP0DH65kEgzz"),"ASIC Network website data")]),
+ n("GitHub","https://github.com/Stone-Arch-Silicon","org Stone-Arch-Silicon, code and doc sites",[
+  n("Courses",null,"tutorial tracks",[
+   n("ASIC_101",G("ASIC_101"),"25-lesson intro course"),n("RTL_101",G("RTL_101")),n("Verification_101",G("Verification_101")),
+   n("PD_101",G("PD_101")),n("ASIC-tutor",G("ASIC-tutor"),"interactive tutorial app, private"),n("ASIC_leet",G("ASIC_leet"),"RTL-to-GDS practice problems")]),
+  n("Docs and site",null,"",[
+   n("stone-arch-silicon",G("stone-arch-silicon"),"club website source"),n("ASIC-docs",G("ASIC-docs"),"documentation book"),
+   n("ASIC-Docs-Theme",G("ASIC-Docs-Theme"),"shared docs theme"),n("project-docs",G("project-docs"),"project directory"),
+   n(".github",G(".github"),"org profile"),n("drive-map",G("drive-map"),"this map")]),
+  n("Subteam projects",null,"",[
+   n("ScanChain",G("ScanChain"),"Verification subteam"),n("SRAM",G("SRAM"),"Physical Design subteam, private"),
+   n("Verification",G("Verification"),"private"),n("IP-Blocks",G("IP-Blocks"),"reusable RTL IP")]),
+  n("Member projects",null,"",[
+   n("posit8",G("posit8"),"8-bit posit unit, private"),n("systolic4x4",G("systolic4x4"),"4x4 systolic array, private"),
+   n("8-Bit_Posit",G("8-Bit_Posit"),"posit UROP docs"),n("Mat_Mul_Systolic_Arrays",G("Mat_Mul_Systolic_Arrays"),"2x2 systolic multiplier")])]),
+ n("Websites",P("stone-arch-silicon"),"what the public sees",[
+  n("Club website",P("stone-arch-silicon")),
+  n("ASIC 101",P("ASIC_101")),n("RTL 101",P("RTL_101")),n("Verification 101",P("Verification_101")),n("PD 101",P("PD_101")),
+  n("SASi docs",P("ASIC-docs")),n("Project directory",P("project-docs")),n("ASIC leet",P("ASIC_leet")),
+  n("Website backend",null,"Google Sheet + Apps Script in the sasi@umn.edu Drive")]),
+ n("ECE servers",null,"ece-kh2120-01 to -20, Cadence and Synopsys",[
+  n("Log in with ThinLinc or ssh","https://ece-kh2120-20.ece.umn.edu/","any ece-kh2120 machine with your x500"),
+  n("TSMC 16nm and 180nm work",null,"PDK data, netlists and layouts stay here only (NDA)"),
+  n("Git workflow",null,"clone from GitHub, git pull, commit, git push")]),
+ n("Canvas","https://training.umn.edu/courses/34488","Stone Arch Silicon course",[
+  n("Onboarding and EDA 101",null,"tool tutorials for new members"),n("Meetings and resources",null,"members only")]),
+ n("Email and channels",null,"",[
+  n("sasi@umn.edu","mailto:sasi@umn.edu","club inbox, group emails labeled Groups/<team>"),
+  n("umnasicgroup@gmail.com","mailto:umnasicgroup@gmail.com","older club address"),
+  n("Discord",null,"ask an officer for an invite"),
+  n("Instagram @stone_arch_si","https://www.instagram.com/stone_arch_si/")]),
+ n("ASIC Network","https://asicnetwork.net/","sister network of university ASIC clubs",[
+  n("asicnetwork.net","https://asicnetwork.net/"),n("GitHub asic-network","https://github.com/asic-network"),
+  n("Analog tutorials","https://asic-network.github.io/analog-tutorials/"),n("Digital tutorials","https://asic-network.github.io/digital-tutorials/")])
+]);
+
+const root=d3.hierarchy(data);
+root.x0=0;root.y0=0;
+root.descendants().forEach((d,i)=>{d.id=i;d._children=d.children;});
+const DX=26, DY=250;
+const tree=d3.tree().nodeSize([DX,DY]);
+const svg=d3.select("#tree").append("svg");
+const g=svg.append("g");
+const gLink=g.append("g"), gNode=g.append("g");
+const zoom=d3.zoom().scaleExtent([.2,3]).on("zoom",e=>g.attr("transform",e.transform));
+svg.call(zoom).on("dblclick.zoom",null);
+const tip=document.getElementById("tip");
+
+function setDepth(k){root.descendants().forEach(d=>{d.children=d.depth<k?d._children:null;});}
+function update(src){
+ tree(root);
+ const nodes=root.descendants(), links=root.links();
+ const t=svg.transition().duration(350);
+ const node=gNode.selectAll("g.node").data(nodes,d=>d.id);
+ const enter=node.enter().append("g").attr("class",d=>"node depth"+Math.min(d.depth,2))
+  .attr("transform",`translate(${src.y0},${src.x0})`).attr("opacity",0);
+ enter.append("circle").attr("r",d=>d.depth===0?7:d._children?5.5:3.2)
+  .style("cursor",d=>d._children?"pointer":"default")
+  .on("click",(e,d)=>{if(!d._children)return;d.children=d.children?null:d._children;update(d);});
+ const lab=enter.append(d=>document.createElementNS("http://www.w3.org/2000/svg",d.data.url?"a":"g"));
+ lab.filter(d=>d.data.url).attr("href",d=>d.data.url).attr("target","_blank").attr("rel","noopener");
+ lab.append("text").attr("dy","0.32em").attr("x",d=>d.depth===0?-12:10).attr("text-anchor",d=>d.depth===0?"end":"start").text(d=>d.data.name)
+  .on("mousemove",(e,d)=>{if(!d.data.note)return;tip.textContent=d.data.note;tip.style.left=(e.clientX+14)+"px";tip.style.top=(e.clientY+12)+"px";tip.style.opacity=1;})
+  .on("mouseleave",()=>tip.style.opacity=0)
+  .on("click",(e,d)=>{if(d.data.url||!d._children)return;d.children=d.children?null:d._children;update(d);});
+ lab.filter(d=>d.data.note&&d.depth===0).append("text").attr("class","note").attr("dy","1.55em").attr("x",d=>d.depth===0?-12:10)
+  .attr("text-anchor",d=>d.depth===0?"end":"start").text(d=>d.data.note);
+ node.merge(enter).transition(t).attr("transform",d=>`translate(${d.y},${d.x})`).attr("opacity",1);
+ gNode.selectAll("g.node circle").attr("fill",d=>d._children&&!d.children?"#d4a72c":"#0b0b0b");
+ node.exit().transition(t).attr("transform",`translate(${src.y},${src.x})`).attr("opacity",0).remove();
+ const link=gLink.selectAll("path").data(links,d=>d.target.id);
+ const diag=d3.linkHorizontal().x(d=>d.y).y(d=>d.x);
+ link.enter().append("path").attr("class","link").attr("d",()=>{const o={x:src.x0,y:src.y0};return diag({source:o,target:o});})
+  .merge(link).transition(t).attr("d",diag);
+ link.exit().transition(t).attr("d",()=>{const o={x:src.x,y:src.y};return diag({source:o,target:o});}).remove();
+ root.eachBefore(d=>{d.x0=d.x;d.y0=d.y;});
+}
+function fit(){
+ const b=g.node().getBBox(), W=innerWidth, H=innerHeight, top=document.querySelector('header').offsetHeight+8;
+ const s=Math.min(1.1,Math.max(.35,Math.min((W-80)/(b.width||1),(H-top-40)/(b.height||1))));
+ svg.transition().duration(400).call(zoom.transform,d3.zoomIdentity.translate(40-b.x*s+Math.max(0,(W-80-b.width*s)/2),top+(H-top-b.height*s)/2-b.y*s).scale(s));
+}
+setDepth(2);update(root);setTimeout(fit,380);
+document.getElementById("b1").onclick=()=>{setDepth(2);update(root);setTimeout(fit,380);};
+document.getElementById("b2").onclick=()=>{setDepth(9);update(root);setTimeout(fit,380);};
+document.getElementById("b3").onclick=fit;
+document.getElementById("b4").onclick=()=>document.getElementById("guide").classList.toggle("closed");
+addEventListener("resize",fit);
 </script>
 </body>
 </html>
