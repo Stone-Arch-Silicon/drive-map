@@ -30,14 +30,73 @@ svg{width:100%;height:100%;cursor:grab}svg:active{cursor:grabbing}
 #guide h2{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
 #guide p{margin:4px 0;color:#cfcfcf}#guide b{color:var(--fg);font-weight:600}
 #guide.closed p{display:none}
+#progressBtn{color:var(--gold);border-color:#716035}
+#progress{background:#101010;color:var(--fg);border:1px solid #464239;border-radius:14px;width:min(1060px,94vw);max-height:90dvh;overflow:auto;padding:0;box-shadow:0 22px 90px #000b}
+#progress::backdrop{background:#000c}
+#progress .pad{padding:clamp(14px,3vw,28px)}
+#progress h2,#progress p{margin:0}
+#progress h2{font-size:23px;line-height:1.2}
+#progress .topline,#progress .tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#progress .tools{margin:18px 0 12px;justify-content:flex-start}
+#progress button,#progress select{min-height:34px}
+#progress select{background:#191919;border:1px solid var(--line);border-radius:7px;color:inherit;font:inherit;padding:3px 8px}
+#progress a,#progress summary{color:#e2bf63;text-underline-offset:3px}
+#progress summary{cursor:pointer}
+#progress .kicker{color:var(--gold);font-size:11px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+#progress .muted,#progress small{color:#b6b6b6;font-size:12px}
+#progress small{display:block;font-weight:400}
+#progress .scroll{overflow:auto;border:1px solid #333;border-radius:8px;max-height:49dvh}
+#progress table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;text-align:left;font-variant-numeric:tabular-nums}
+#progress th,#progress td{padding:10px 12px;border-bottom:1px solid #282828;white-space:nowrap;background:#111}
+#progress thead th{background:#222;color:#ddd;position:sticky;top:0;z-index:2;font-size:12px}
+#progress tbody th{position:sticky;left:0;z-index:1}
+#progress thead th:first-child{left:0;z-index:3}
+#progress td:nth-child(n+4),#progress th:nth-child(n+4){text-align:right}
+#progress tbody tr:hover>*{background:#191919}
+#progress .status{margin:10px 0 4px;color:#c9c9c9;font-size:12px}
+#progress details{padding:10px 0 0;font-size:13px}
+#progress details p{margin:8px 0;max-width:85ch}
+#progress code{color:#ddd;white-space:normal;overflow-wrap:anywhere}
+#progress .action{color:#eee;background:#242424}
+#progress .na{color:#999}
+#progress .warn{color:#e3bd76}
+#progress button:disabled{opacity:.6;cursor:wait}
+@media(max-width:680px){#progress th,#progress td{padding:9px 8px}#progress tbody th small{max-width:120px;white-space:normal}#progress .scroll{max-height:44dvh}#progress .pad{padding:12px}#progress .tools{gap:6px}#progress h2{font-size:20px}}
 </style>
 </head>
 <body>
 <header>
 <h1>Stone Arch Silicon <span>map</span></h1>
 <div class="sub">Everything SASi keeps, in one tree. Click a gold dot to open or close a branch, click a name to go there, drag to move, scroll to zoom. Drive links only open if you already have access.</div>
-<div class="bar"><button id="b1">Main branches</button><button id="b2">Open everything</button><button id="b3">Recenter</button><button id="b4">Where do I put...</button></div>
+<div class="bar"><button id="progressBtn" type="button">Group progress</button><button id="b1">Main branches</button><button id="b2">Open everything</button><button id="b3">Recenter</button><button id="b4">Where do I put...</button></div>
 </header>
+<dialog id="progress" aria-labelledby="progressTitle">
+ <div class="pad">
+  <div class="topline"><div><p class="kicker">Stone Arch Silicon / 04 Projects</p><h2 id="progressTitle">Group progress</h2></div><button id="dismissProgress" type="button">Close ×</button></div>
+  <div class="tools">
+   <select aria-label="Activity window" id="period"><option value="7">Last 7 days</option><option selected value="30">Last 30 days</option></select>
+   <select aria-label="Project filter" id="projectFilter"><option value="all">All projects</option><option value="linked">Repo linked</option><option value="missing">Needs repo link</option></select>
+   <button type="button" id="syncStats">Refresh</button>
+   <a class="pill" href="https://drive.google.com/drive/folders/13Dde8VzUBJq0ewei_eK0TYtRwqU0g3Q9" target="_blank" rel="noopener">04 Projects ↗</a>
+  </div>
+  <p id="headline" aria-live="polite" class="status"></p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Group projects and GitHub activity">
+   <table><thead><tr><th scope="col">Group / Drive ↗</th><th scope="col">Repository</th><th scope="col">Activity</th><th scope="col">Commits</th><th scope="col">Pushes</th><th scope="col">PRs opened</th><th scope="col">Merged</th></tr></thead><tbody id="progressRows"></tbody></table>
+  </div>
+  <p id="lastSync" class="status"></p>
+  <p class="muted">A dash means unavailable. Zero means GitHub returned no activity. Send your repo link to <a href="mailto:sasi@umn.edu?subject=SASi%20project%20repository">sasi@umn.edu</a> by December 31, 2026.</p>
+  <details><summary>How the counts work</summary>
+   <p>Commits follow the default branch. Pushes count push events across branches, including pushes with multiple commits. Pull requests are counted by creation and merge time separately. Counts cover the selected rolling window in UTC. A merge may belong to a PR opened earlier.</p>
+   <p>GitHub events can lag by several hours. A + marks a lower bound when the available history is capped. Counts measure activity, not completion. Subteams, course repos and planning folders are excluded.</p>
+  </details>
+  <details><summary>Private repo counts for members</summary>
+   <p>Private repos require your existing access. Use the repository link to check activity on GitHub, or run the read-only helper locally with Python 3 and the GitHub CLI signed in. It writes counts for both windows, without names, code or tokens.</p>
+   <p><button type="button" id="saveHelper">Download helper</button> <code>python sasi_counts.py</code></p>
+   <label>Load sasi-counts.json <input id="loadStats" type="file" accept=".json,application/json"></label>
+   <p id="importNote" role="status" class="muted">Loaded counts stay in this tab. Never paste a token into this page.</p>
+  </details>
+ </div>
+</dialog>
 <div id="tree"></div>
 <div id="tip"></div>
 <div id="guide" class="closed"><h2>Where do I put...</h2>
@@ -131,9 +190,153 @@ const data=n("Stone Arch Silicon",P("stone-arch-silicon"),"UMN's ASIC design clu
   n("Analog tutorials","https://asic-network.github.io/analog-tutorials/"),n("Digital tutorials","https://asic-network.github.io/digital-tutorials/")])
 ]);
 
+
+// The existing Drive tree is the group roster. Only add confirmed repo links here.
+// private:true disables all browser API requests for the repository.
+const projectLinks = {
+ "DDP": {slug:"Stone-Arch-Silicon/systolic4x4",private:true},
+ "Posit8": {slug:"Stone-Arch-Silicon/posit8",private:true},
+ "OneGate": {slug:"Ameero656/OneGate",private:false}
+};
+const folder = data.children.find(x=>x.name==="Google Drive").children.find(x=>x.name==="04 Projects");
+const groups = folder.children.filter(x=>x.name!=="UROPs").map(item=>{
+ const [team,...parts]=item.name.split(" - ");
+ return {team,title:parts.join(" - ")||({"OneGate":"Single-instruction CPU","tiny NPU":"Neural processing unit"}[team]||""),url:item.url,repo:projectLinks[team]};
+}).sort((a,b)=>a.team.localeCompare(b.team));
+const projectsNode=n("Projects",folder.url,"Group projects only. Click the gold dot for teams, or open Group progress.",groups.map(g=>
+ n(g.team,g.repo?"https://github.com/"+g.repo.slug:g.url,g.title+(g.repo?" · "+g.repo.slug:" · repo link needed"),[
+ n("Drive folder",g.url,g.title),...(g.repo?[n(g.repo.slug.split("/")[1],"https://github.com/"+g.repo.slug,g.repo.private?"Private repository":"Public repository")]:[])
+ ])));
+const gitBranches=data.children.find(x=>x.name==="GitHub").children;
+const oldProjects=gitBranches.find(x=>x.name==="Member projects");
+oldProjects.name="Reference projects";
+oldProjects.children=oldProjects.children.filter(x=>!groups.some(g=>g.repo&&x.url==="https://github.com/"+g.repo.slug));
+gitBranches.splice(gitBranches.indexOf(oldProjects),0,projectsNode);
+const byId=id=>document.getElementById(id);
+const statsDialog=byId("progress"), period=byId("period"), filter=byId("projectFilter");
+const keys=["commits","pushes","prs","merged"];
+let privateStats=null, publicStats={}, checkedAt=null, busy=false;
+const dayMs=86400000;
+function tally(records,type,start,end,capped){
+ const counts=type==="prs"?{prs:0,merged:0}:{[type]:0};
+ const inside=d=>d&&Date.parse(d)>=start&&Date.parse(d)<=end;
+ for(const r of records){
+  if(type==="commits"&&inside(r.commit.committer.date))counts.commits++;
+  if(type==="pushes"&&r.type==="PushEvent"&&inside(r.created_at))counts.pushes++;
+  if(type==="prs"){
+   if(inside(r.created_at))counts.prs++;
+   if(inside(r.merged_at))counts.merged++;
+  }
+ }
+ return Object.fromEntries(Object.entries(counts).map(([k,v])=>[k,String(v)+(capped?"+":"")]));
+}
+async function fetchMetric(slug,type,start,end){
+ const iso=t=>new Date(t).toISOString();
+ const path={commits:"commits?since="+iso(start)+"&until="+iso(end)+"&",pushes:"events?",prs:"pulls?state=all&sort=updated&direction=desc&"}[type];
+ const cap=type==="pushes"?3:10;
+ const records=[];
+ for(let i=1;i<=cap;i++){
+  const response=await fetch("https://api.github.com/repos/"+slug+"/"+path+"per_page=100&page="+i,{credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw Error(String(response.status));
+  const batch=await response.json();
+  if(!Array.isArray(batch))throw Error("Format");
+  records.push(...batch);
+  const last=batch[batch.length-1];
+  if(batch.length<100||(type==="prs"&&Date.parse(last.updated_at)<start)||(type==="pushes"&&Date.parse(last.created_at)<start))
+   return tally(records,type,start,end,false);
+ }
+ return tally(records,type,start,end,true);
+}
+function cell(tag,value,cls){
+ const el=document.createElement(tag);el.textContent=value;if(cls)el.className=cls;return el;
+}
+function jump(name,url){
+ const a=cell("a",name);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a;
+}
+function drawProgress(){
+ const target=byId("progressRows");target.replaceChildren();
+ const linked=groups.filter(g=>g.repo).length;
+ byId("headline").textContent=groups.length+" groups · "+linked+" repos linked · "+(groups.length-linked)+" awaiting links";
+ for(const group of groups){
+  const r=group.repo;
+  if((filter.value==="linked"&&!r)||(filter.value==="missing"&&r))continue;
+  const row=cell("tr",""), team=cell("th","");team.scope="row";
+  team.append(jump(group.team,group.url),cell("small",group.title));
+  const repo=cell("td",""), status=cell("td","","muted");
+  if(r)repo.append(jump(r.slug.split("/")[1],"https://github.com/"+r.slug));
+  else repo.textContent="Link needed";
+  const result=!r?null:r.private?privateStats?.repos?.[r.slug]?.[period.value]:publicStats[r.slug];
+  if(!r)status.textContent="Awaiting link";
+  else if(r.private&&!result)status.append(jump("Private ↗","https://github.com/"+r.slug+"/activity"));
+  else if(busy&&!r.private)status.textContent="Updating…";
+  else if(!keys.every(k=>result?.[k]!=null)){status.textContent="Unavailable in part";status.className="warn"}
+  else status.textContent=r.private?"Local snapshot":"Public";
+  row.append(team,repo,status);
+  for(const k of keys)row.append(cell("td",result?.[k]??"—",result?.[k]==null?"na":""));
+  target.append(row);
+ }
+ byId("lastSync").textContent=busy?"Reading GitHub…":checkedAt?"Public data checked "+checkedAt.toLocaleString()+"."+(Object.values(publicStats).some(t=>keys.some(k=>t[k]==null))?" Some counts are unavailable. Check connectivity or retry after GitHub’s rate limit resets.":"")+(privateStats?" Private snapshot from "+privateStats.asOf+".":""):"";
+}
+async function refreshProgress(){
+ if(busy)return;
+ busy=true;byId("syncStats").disabled=period.disabled=true;publicStats={};drawProgress();
+ const end=Date.now(),start=end-Number(period.value)*dayMs;
+ try{
+  for(const {repo:r} of groups){
+   if(!r||r.private)continue;
+   const totals={};
+   for(const kind of ["commits","pushes","prs"]){
+    try{Object.assign(totals,await fetchMetric(r.slug,kind,start,end))}catch(err){/* never substitute zero for missing data */}
+   }
+   publicStats[r.slug]=totals;
+  }
+ }finally{
+  checkedAt=new Date();busy=false;byId("syncStats").disabled=period.disabled=false;drawProgress();
+ }
+}
+function showProgress(){
+ if(!statsDialog.open)statsDialog.showModal();
+ if(!checkedAt||Date.now()-checkedAt.getTime()>300000)refreshProgress();else drawProgress();
+}
+byId("progressBtn").onclick=showProgress;
+byId("dismissProgress").onclick=()=>statsDialog.close();
+byId("syncStats").onclick=period.onchange=refreshProgress;
+filter.onchange=drawProgress;
+if(location.hash==="#progress")showProgress();
+addEventListener("hashchange",()=>{if(location.hash==="#progress")showProgress()});
+byId("saveHelper").onclick=()=>{
+ const script="\"\"\"SASi group activity. Requires Python 3.9+ and gh auth login.\nReads GitHub metadata with your local gh session. Writes only numbers and repo IDs.\n\"\"\"\nimport json\nimport subprocess\nfrom datetime import datetime, timezone, timedelta\nfrom pathlib import Path\n\nREPOS = __PRIVATE_REPOS__\nnow = datetime.now(timezone.utc)\nsince = now - timedelta(days=30)\n\ndef iso(t):\n    return t.strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n\ndef request(repo, path):\n    result = subprocess.run([\"gh\", \"api\", \"--hostname\", \"github.com\", \"--method\", \"GET\",\n                             \"repos/\" + repo + \"/\" + path],\n                            capture_output=True, check=True, timeout=40)\n    records = json.loads(result.stdout)\n    if not isinstance(records, list):\n        raise ValueError(\"Unexpected GitHub response\")\n    return records\n\ndef activity(repo, kind):\n    dates = []\n    cutoff = None\n    query = {\"commits\": \"commits?since=\" + iso(since) + \"&until=\" + iso(now),\n             \"pushes\": \"events?\",\n             \"prs\": \"pulls?state=all&sort=updated&direction=desc\"}[kind]\n    limit = 3 if kind == \"pushes\" else 10\n    for page in range(1, limit+1):\n        items = request(repo, query + (\"&\" if not query.endswith(\"?\") else \"\") +\n                        \"per_page=100&page=\" + str(page))\n        for item in items:\n            if kind == \"commits\":\n                dates.append((item[\"commit\"][\"committer\"][\"date\"], None))\n            elif kind == \"pushes\":\n                if item[\"type\"] == \"PushEvent\":\n                    dates.append((item[\"created_at\"], None))\n            else:\n                dates.append((item[\"created_at\"], item.get(\"merged_at\")))\n        if len(items) < 100:\n            break\n        if kind != \"commits\":\n            cutoff = items[-1][\"created_at\" if kind==\"pushes\" else \"updated_at\"]\n            if cutoff < iso(since):\n                break\n    else:\n        return dates, cutoff or iso(now)\n    return dates, None\n\ndef counts(repo):\n    result = {\"7\": {}, \"30\": {}}\n    for kind in (\"commits\", \"pushes\", \"prs\"):\n        try:\n            dates, capped = activity(repo, kind)\n            for days, values in result.items():\n                start = iso(now - timedelta(days=int(days)))\n                for i, field in enumerate([\"prs\", \"merged\"] if kind==\"prs\" else [kind]):\n                    total = sum(1 for row in dates if row[i] and start <= row[i] <= iso(now))\n                    values[field] = str(total) + (\"+\" if capped and capped >= start else \"\")\n        except (KeyError, ValueError, TypeError, subprocess.SubprocessError):\n            print(repo, kind, \"unavailable. Check gh auth status and access.\")\n    return result\n\nif __name__ == \"__main__\":\n    data = {\"asOf\": iso(now), \"repos\": {repo: counts(repo) for repo in REPOS}}\n    if not any(r[\"30\"] for r in data[\"repos\"].values()):\n        raise SystemExit(\"No totals available. Check gh auth status and repo access.\")\n    dest = Path(\"sasi-counts.json\")\n    dest.write_text(json.dumps(data, indent=2), encoding=\"utf-8\")\n    print(\"Load\", dest, \"in the map's Group progress panel. Keep it private.\")\n".replace("__PRIVATE_REPOS__",JSON.stringify(groups.filter(g=>g.repo?.private).map(g=>g.repo.slug)));
+ const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([script],{type:"text/plain"}));link.download="sasi_counts.py";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+byId("loadStats").onchange=async event=>{
+ const file=event.target.files[0];if(!file)return;
+ try{
+  if(file.size>100000)throw Error();
+  const input=JSON.parse(await file.text());
+  const stamp=new Date(input.asOf);
+  if(!Number.isFinite(stamp.getTime()))throw Error();
+  const clean={};
+  for(const {repo:r} of groups){
+   if(!r?.private||!input.repos?.[r.slug])continue;
+   for(const days of ["7","30"]){
+    const entry=input.repos[r.slug][days];if(!entry)continue;
+    for(const k of keys){
+     if(!/^\d{1,10}\+?$/.test(String(entry[k])))continue;
+     clean[r.slug]??={};clean[r.slug][days]??={};clean[r.slug][days][k]=String(entry[k]);
+    }
+   }
+  }
+  if(!Object.keys(clean).length)throw Error();
+  privateStats={repos:clean,asOf:stamp.toLocaleString()};byId("importNote").textContent="Loaded in this tab only. Snapshot from "+stamp.toLocaleString()+".";
+  drawProgress();
+ }catch{byId("importNote").textContent="Select a valid sasi-counts.json created by the helper."}
+ event.target.value="";
+};
+
 const root=d3.hierarchy(data);
 root.x0=0;root.y0=0;
-root.descendants().forEach((d,i)=>{d.id=i;d._children=d.children;});
+const allNodes=root.descendants();
+allNodes.forEach((d,i)=>{d.id=i;d._children=d.children;});
 const DX=26, DY=250;
 const tree=d3.tree().nodeSize([DX,DY]);
 const svg=d3.select("#tree").append("svg");
@@ -143,7 +346,7 @@ const zoom=d3.zoom().scaleExtent([.2,3]).on("zoom",e=>g.attr("transform",e.trans
 svg.call(zoom).on("dblclick.zoom",null);
 const tip=document.getElementById("tip");
 
-function setDepth(k){root.descendants().forEach(d=>{d.children=d.depth<k?d._children:null;});}
+function setDepth(k){allNodes.forEach(d=>{d.children=d.depth<k?d._children:null;});}
 function update(src){
  tree(root);
  const nodes=root.descendants(), links=root.links();
