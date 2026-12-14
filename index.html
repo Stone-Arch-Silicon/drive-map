@@ -62,14 +62,111 @@ svg{width:100%;height:100%;cursor:grab}svg:active{cursor:grabbing}
 #progress .warn{color:#e3bd76}
 #progress button:disabled{opacity:.6;cursor:wait}
 @media(max-width:680px){#progress th,#progress td{padding:9px 8px}#progress tbody th small{max-width:120px;white-space:normal}#progress .scroll{max-height:44dvh}#progress .pad{padding:12px}#progress .tools{gap:6px}#progress h2{font-size:20px}}
+/* Weekly activity rail */
+:root{--rail:clamp(404px,30vw,466px)}
+body:not(.rail-off) #tree,body:not(.rail-off) header{right:var(--rail)}
+body:not(.rail-off) #guide{right:calc(var(--rail) + 18px)}
+#weekly{position:fixed;inset:0 0 0 auto;width:var(--rail);z-index:4;border-left:1px solid #35332d;background:#111110;display:flex;flex-direction:column;color:var(--fg);box-shadow:-8px 0 38px #0003;font-variant-numeric:tabular-nums}
+.rail-off #weekly{display:none}
+#weekly .railBody{padding:22px 20px 14px;min-height:0;overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:#45423b #151514}
+#weekly .lineup{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#weekly .overline{color:#e4be65;letter-spacing:.15em;font:600 10px/1.4 system-ui;text-transform:uppercase}
+#weekly h2{font-size:22px;letter-spacing:-.025em;margin:3px 0 1px;line-height:1.2}
+#weekly p{color:#aaa9a5;margin:6px 0 0;font-size:12px;line-height:1.55}
+#weekly .iconbtn{border-radius:8px;min-width:32px;height:32px;padding:0;font-size:19px;color:#cec9bc}
+#weekly .reportHead{border-block:1px solid #302e29;margin:18px 0;padding:15px 0 16px}
+#weekly .reportHead strong{font-size:14px;font-weight:600}
+#weekly .wkNav{display:flex;gap:5px;align-items:center}
+#weekly .wkNav button{font-size:18px;height:26px;min-width:28px;line-height:1}
+#weekly button:disabled{opacity:.36;cursor:default}
+#weekly .totals{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:13px}
+#weekly .totals button{background:#191918;display:grid;text-align:left;border-radius:8px;gap:5px;padding:9px 7px;color:#bdbbb4;font-size:11px;white-space:nowrap}
+#weekly .totals b{font-size:20px;font-weight:590;line-height:1.25;color:#eee}
+#weekly .totals [aria-pressed=true]{border-color:#b9903c;background:#2c2516;color:#eed093}
+#weekly .totals [aria-pressed=true] b{color:#ffda80}
+#weekly .smallcaps{text-transform:uppercase;font-size:10px;font-weight:620;letter-spacing:.09em;color:#b5b2ab}
+#weekly table{width:100%;table-layout:fixed;border-spacing:4px 6px;margin:5px -4px 0;width:calc(100% + 8px);font-size:12px}
+#weekly th,#weekly td{padding:0;text-align:center;font-weight:500}
+#weekly th:first-child{width:32%;text-align:left}
+#weekly th a,#weekly summary,#weekly a{color:#ebdfc5;text-decoration:none}
+#weekly th a{display:block;overflow-wrap:anywhere}
+#weekly a:hover,#weekly summary:hover{color:#ffd372;text-decoration:underline}
+#weekly th small{display:block;color:#a19f97;font-weight:400;font-size:10px}
+#weekly .weekpick{display:block;width:100%;padding:4px 0;font-size:10px;font-weight:500;border:1px solid transparent;border-radius:5px;color:#a8a69f;background:transparent;line-height:1.25}
+#weekly .weekpick b{font-weight:600;display:block;font-size:12px}
+#weekly .weekpick[aria-pressed=true]{background:#3b311d;color:#ffda80}
+#weekly td button{display:block;width:100%;height:34px;padding:0;border:1px solid transparent;border-radius:5px;font-weight:600;font-size:12px}
+#weekly .missing{background:repeating-linear-gradient(135deg,#1b1b1a 0 4px,#222220 4px 5px);color:#8a8984}
+#weekly .zero{background:#292928;color:#c4c2bd}
+#weekly td button.focusweek{border-color:#e7c47399}
+#weekly button:focus-visible,#weekly td button:hover,#weekly .weekpick:hover{outline:1px solid #f6d589;outline-offset:1px}
+#weekly .legend{display:flex;align-items:center;gap:5px;margin-top:10px;color:#a7a59e;font-size:11px}
+#weekly .legend i{display:inline-block;width:14px;aspect-ratio:1;border-radius:3px}
+#weekly .legend .missing{margin-left:auto}
+#weekly .ramp{display:inline-block;width:80px;height:10px;border-radius:3px;background:linear-gradient(90deg,#594627,#ffcf62)}
+#weekly #weekDetail{color:#d9d6cd;margin:12px 0 0;min-height:34px}
+#weekly details{font-size:12px;border-top:1px solid #2b2b29;margin-top:12px;padding-top:12px}
+#weekly summary{cursor:pointer;font-weight:550}
+#weekly #waitingList{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;padding:12px 0 3px}
+#weekly #waitingList a{color:#bbb9b1}
+#weekly .railFoot{padding:13px 20px 18px;border-top:1px solid #2c2c27}
+#weekly .railFoot button{padding:7px 12px}
+#weekly #openDetails{color:#efd083;border-color:#796034}
+#weekly .railFoot p{font-size:11px}
+#weekly .railFoot .privAccess{border:0;background:transparent;padding:0;color:#e6c577;font-size:12px}
+@media(max-width:880px){
+ body:not(.rail-off) #tree,body:not(.rail-off) header{right:0}
+ body:not(.rail-off) #guide{right:14px}
+ #weekly{width:min(100%,436px);box-shadow:-18px 0 70px #000b}
+ #weekly .railBody{padding:16px 14px}
+ #weekly .railFoot{padding:12px 14px}
+ #weekly .totals button{padding:8px 4px;font-size:10px}
+ #weekly td button{height:32px;font-size:11px}
+}
+@media(max-width:380px){#weekly .railBody{padding:13px 8px}#weekly .railFoot{padding:12px 8px}#weekly .railFoot button{padding:7px 9px}#weekly .lineup{gap:5px}#weekly .totals button{letter-spacing:-.2px}}
+
 </style>
 </head>
 <body>
 <header>
 <h1>Stone Arch Silicon <span>map</span></h1>
 <div class="sub">Everything SASi keeps, in one tree. Click a gold dot to open or close a branch, click a name to go there, drag to move, scroll to zoom. Drive links only open if you already have access.</div>
-<div class="bar"><button id="progressBtn" type="button">Group progress</button><button id="b1">Main branches</button><button id="b2">Open everything</button><button id="b3">Recenter</button><button id="b4">Where do I put...</button></div>
+<div class="bar"><button id="progressBtn" type="button" aria-controls="weekly">Weekly report</button><button id="b1">Main branches</button><button id="b2">Open everything</button><button id="b3">Recenter</button><button id="b4">Where do I put...</button></div>
 </header>
+<aside id="weekly" aria-labelledby="weekTitle">
+ <div class="railBody">
+  <div class="lineup">
+   <div><div class="overline">04 Projects &nbsp; / &nbsp; GitHub</div><h2 id="weekTitle">Weekly activity</h2></div>
+   <button class="iconbtn" type="button" id="railClose" aria-label="Hide weekly report">×</button>
+  </div>
+  <p id="weekCoverage"></p>
+  <section class="reportHead" aria-label="Selected week">
+   <div class="lineup">
+    <strong id="weekRange"></strong>
+    <div class="wkNav">
+     <button type="button" class="iconbtn" id="weekPrev" aria-label="Previous week">‹</button>
+     <button type="button" class="iconbtn" id="weekNext" aria-label="Next week">›</button>
+    </div>
+   </div>
+   <div id="weeklyTotals" class="totals" role="group" aria-label="Activity metric"></div>
+   <p id="weeklyScope" aria-live="polite"></p>
+  </section>
+  <div class="lineup"><span id="metricTitle" class="smallcaps">Commits</span><span class="smallcaps">Week of · UTC</span></div>
+  <table aria-label="Weekly activity by group"><thead id="heatHead"></thead><tbody id="heatRows"></tbody></table>
+  <div class="legend"><i class="zero"></i> 0 <span>1</span><span class="ramp"></span><span id="scaleHigh"></span><i class="missing"></i> No data</div>
+  <p id="weekDetail" aria-live="polite"></p>
+  <details><summary id="waitingHeadline">Awaiting repository links</summary><div id="waitingList"></div></details>
+  <details><summary>How to read this report</summary>
+    <p>Columns start on Monday at 00:00 UTC. The current week is partial. Choose a date or a cell to inspect a week. Brighter gold means more activity for the selected metric. The scale is shared across the six weeks.</p>
+    <p>Commits use the default branch. Pushes include all branches. GitHub retains up to 30 days of events, so earlier push weeks are left blank. A + means at least that many. Missing counts never contribute zero to a total.</p>
+    <p>PR counts use the week each request was opened or merged. Only linked group projects are counted. Subteams are excluded.</p>
+  </details>
+ </div>
+ <div class="railFoot">
+  <div class="lineup"><button id="openDetails" type="button">7 / 30 day report</button><button id="privateLoad" type="button" class="privAccess">Private counts</button><button type="button" id="weekReload">Refresh</button></div>
+  <p id="weekUpdate" role="status"></p>
+ </div>
+</aside>
 <dialog id="progress" aria-labelledby="progressTitle">
  <div class="pad">
   <div class="topline"><div><p class="kicker">Stone Arch Silicon / 04 Projects</p><h2 id="progressTitle">Group progress</h2></div><button id="dismissProgress" type="button">Close ×</button></div>
@@ -90,7 +187,7 @@ svg{width:100%;height:100%;cursor:grab}svg:active{cursor:grabbing}
    <p>GitHub events can lag by several hours. A + marks a lower bound when the available history is capped. Counts measure activity, not completion. Subteams, course repos and planning folders are excluded.</p>
   </details>
   <details><summary>Private repo counts for members</summary>
-   <p>Private repos require your existing access. Use the repository link to check activity on GitHub, or run the read-only helper locally with Python 3 and the GitHub CLI signed in. It writes counts for both windows, without names, code or tokens.</p>
+   <p>Private repos require your existing access. Use the repository link to check activity on GitHub, or run the read-only helper locally with Python 3 and the GitHub CLI signed in. It writes counts for six calendar weeks and both rolling windows, without names, code or tokens.</p>
    <p><button type="button" id="saveHelper">Download helper</button> <code>python sasi_counts.py</code></p>
    <label>Load sasi-counts.json <input id="loadStats" type="file" accept=".json,application/json"></label>
    <p id="importNote" role="status" class="muted">Loaded counts stay in this tab. Never paste a token into this page.</p>
@@ -215,7 +312,7 @@ gitBranches.splice(gitBranches.indexOf(oldProjects),0,projectsNode);
 const byId=id=>document.getElementById(id);
 const statsDialog=byId("progress"), period=byId("period"), filter=byId("projectFilter");
 const keys=["commits","pushes","prs","merged"];
-let privateStats=null, publicStats={}, checkedAt=null, busy=false;
+let privateStats=null, checkedAt=null, busy=false;
 const dayMs=86400000;
 function tally(records,type,start,end,capped){
  const counts=type==="prs"?{prs:0,merged:0}:{[type]:0};
@@ -243,9 +340,9 @@ async function fetchMetric(slug,type,start,end){
   records.push(...batch);
   const last=batch[batch.length-1];
   if(batch.length<100||(type==="prs"&&Date.parse(last.updated_at)<start)||(type==="pushes"&&Date.parse(last.created_at)<start))
-   return tally(records,type,start,end,false);
+   return bucketize(records,type,end,false);
  }
- return tally(records,type,start,end,true);
+ return bucketize(records,type,end,true);
 }
 function cell(tag,value,cls){
  const el=document.createElement(tag);el.textContent=value;if(cls)el.className=cls;return el;
@@ -254,6 +351,7 @@ function jump(name,url){
  const a=cell("a",name);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a;
 }
 function drawProgress(){
+ drawWeekly();
  const target=byId("progressRows");target.replaceChildren();
  const linked=groups.filter(g=>g.repo).length;
  byId("headline").textContent=groups.length+" groups · "+linked+" repos linked · "+(groups.length-linked)+" awaiting links";
@@ -265,7 +363,7 @@ function drawProgress(){
   const repo=cell("td",""), status=cell("td","","muted");
   if(r)repo.append(jump(r.slug.split("/")[1],"https://github.com/"+r.slug));
   else repo.textContent="Link needed";
-  const result=!r?null:r.private?privateStats?.repos?.[r.slug]?.[period.value]:publicStats[r.slug];
+  const result=!r?null:r.private?privateStats?.repos?.[r.slug]?.[period.value]:series[r.slug]?.[period.value];
   if(!r)status.textContent="Awaiting link";
   else if(r.private&&!result)status.append(jump("Private ↗","https://github.com/"+r.slug+"/activity"));
   else if(busy&&!r.private)status.textContent="Updating…";
@@ -275,37 +373,156 @@ function drawProgress(){
   for(const k of keys)row.append(cell("td",result?.[k]??"—",result?.[k]==null?"na":""));
   target.append(row);
  }
- byId("lastSync").textContent=busy?"Reading GitHub…":checkedAt?"Public data checked "+checkedAt.toLocaleString()+"."+(Object.values(publicStats).some(t=>keys.some(k=>t[k]==null))?" Some counts are unavailable. Check connectivity or retry after GitHub’s rate limit resets.":"")+(privateStats?" Private snapshot from "+privateStats.asOf+".":""):"";
+ byId("lastSync").textContent=busy?"Reading GitHub…":checkedAt?"Public data checked "+checkedAt.toLocaleString()+"."+(Object.values(series).some(t=>keys.some(k=>t[period.value]?.[k]==null))?" Some counts are unavailable. Check connectivity or retry after GitHub’s rate limit resets.":"")+(privateStats?" Private snapshot from "+privateStats.asOf+".":""):"";
 }
 async function refreshProgress(){
  if(busy)return;
- busy=true;byId("syncStats").disabled=period.disabled=true;publicStats={};drawProgress();
- const end=Date.now(),start=end-Number(period.value)*dayMs;
+ const end=Date.now();weekDates=weekStarts(end);const start=weekDates[0];
+ busy=true;byId("syncStats").disabled=period.disabled=true;drawProgress();
  try{
   for(const {repo:r} of groups){
    if(!r||r.private)continue;
    const totals={};
    for(const kind of ["commits","pushes","prs"]){
-    try{Object.assign(totals,await fetchMetric(r.slug,kind,start,end))}catch(err){/* never substitute zero for missing data */}
+    try{
+     const windows=await fetchMetric(r.slug,kind,start,end);
+     for(const [key,val] of Object.entries(windows))Object.assign(totals[key]??={},val);
+    }catch(err){/* never substitute zero for missing data */}
    }
-   publicStats[r.slug]=totals;
+   series[r.slug]=totals;
   }
  }finally{
-  checkedAt=new Date();busy=false;byId("syncStats").disabled=period.disabled=false;drawProgress();
+  checkedAt=new Date(end);busy=false;byId("syncStats").disabled=period.disabled=false;drawProgress();
  }
 }
 function showProgress(){
  if(!statsDialog.open)statsDialog.showModal();
  if(!checkedAt||Date.now()-checkedAt.getTime()>300000)refreshProgress();else drawProgress();
 }
-byId("progressBtn").onclick=showProgress;
+// Disjoint Monday-based buckets share a single pull of each GitHub feed.
+const weekMs=7*dayMs, labels={commits:"Commits",pushes:"Pushes",prs:"PRs opened",merged:"Merged"};
+const linkedGroups=groups.filter(g=>g.repo),waitingGroups=groups.filter(g=>!g.repo);
+const mobile=matchMedia("(max-width:880px)");
+const dateKey=t=>new Date(t).toISOString().slice(0,10);
+const prettyDay=t=>new Date(t).toLocaleDateString("en-US",{timeZone:"UTC",month:"short",day:"numeric"});
+function weekStarts(t){
+ const d=new Date(t);
+ const mon=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-((d.getUTCDay()+6)%7)*dayMs;
+ return Array.from({length:6},(_,i)=>mon-(5-i)*weekMs);
+}
+let weekDates=weekStarts(Date.now()), chosenWeek=5, metric="commits", focusSlug="", series={};
+function bucketize(records,type,end,capped){
+ const out={};
+ for(const days of [7,30])out[days]=tally(records,type,end-days*dayMs,end,capped);
+ for(const start of weekStarts(end)){
+  if(type==="pushes"&&start<end-30*dayMs)continue;
+  out[dateKey(start)]=tally(records,type,start,Math.min(start+weekMs-1,end),capped);
+ }
+ return out;
+}
+function countAt(g,i,k){
+ const windows=g.repo.private?privateStats?.repos?.[g.repo.slug]:series[g.repo.slug];
+ return windows?.[dateKey(weekDates[i])]?.[k]??null;
+}
+function sumAvailable(arr){
+ const valid=arr.filter(v=>v!=null);
+ if(!valid.length)return "—";
+ return String(valid.reduce((s,v)=>s+parseInt(v,10),0))+(valid.some(v=>String(v).endsWith("+"))?"+":"");
+}
+function shade(v,high){
+ const f=(Math.sqrt(Math.min(parseInt(v,10),high))-1)/(Math.sqrt(high)-1);
+ return "rgb("+[89,70,39].map((low,i)=>Math.round(low+([255,207,98][i]-low)*f)).join(",")+")";
+}
+function pickWeek(i,slug="",restore=false){
+ chosenWeek=Math.min(5,Math.max(0,i));focusSlug=slug;drawWeekly();
+ if(restore)byId("weekly").querySelector(restore)?.focus({preventScroll:true});
+}
+function createCtl(text,desc,fn){
+ const b=cell("button",text);b.type="button";b.title=desc;b.setAttribute("aria-label",desc);b.onclick=fn;return b;
+}
+function drawWeekly(){
+ const start=weekDates[chosenWeek], range=prettyDay(start)+" – "+prettyDay(start+6*dayMs);
+ byId("weekRange").textContent=range+(chosenWeek===5?" · so far":"");
+ byId("weekPrev").disabled=chosenWeek===0;byId("weekNext").disabled=chosenWeek===5;
+ byId("weekCoverage").textContent=groups.length+" groups · "+linkedGroups.length+" linked repos · "+waitingGroups.length+" pending";
+ const totals=byId("weeklyTotals");totals.replaceChildren();
+ const values=(k)=>linkedGroups.map(g=>countAt(g,chosenWeek,k));
+ for(const k of keys){
+  const value=sumAvailable(values(k));
+  const b=createCtl("",labels[k]+" · "+value,()=>{
+   metric=k;drawWeekly();byId("metric-"+k).focus({preventScroll:true});
+  });
+  b.id="metric-"+k;b.setAttribute("aria-pressed",String(metric===k));b.append(cell("b",value),cell("span",labels[k]));totals.append(b);
+ }
+ const coverage=values(metric).filter(v=>v!=null).length;
+ const oldPush=metric==="pushes"&&start<(checkedAt?.getTime()??Date.now())-30*dayMs;
+ byId("weeklyScope").textContent=busy?"Updating activity…":oldPush&&!coverage?"Outside GitHub’s 30-day push history.":coverage+" of "+linkedGroups.length+" linked repos reporting "+labels[metric].toLowerCase()+".";
+ byId("metricTitle").textContent=labels[metric]+" by group";
+ const head=cell("tr","");const top=cell("th","Project");top.scope="col";head.append(top);
+ weekDates.forEach((date,i)=>{
+  const [m,d]=prettyDay(date).split(" ");
+  const th=cell("th","");th.scope="col";
+  const b=createCtl(m,"Week of "+dateKey(date),()=>pickWeek(i,"","#date-"+i));
+  b.className="weekpick";b.id="date-"+i;b.append(cell("b",d));b.setAttribute("aria-pressed",String(i===chosenWeek));th.append(b);head.append(th);
+ });
+ byId("heatHead").replaceChildren(head);
+ const max=Math.max(2,...linkedGroups.flatMap(g=>weekDates.map((_,i)=>parseInt(countAt(g,i,metric),10)||0)));
+ byId("scaleHigh").textContent=String(max);
+ const rows=byId("heatRows");rows.replaceChildren();
+ linkedGroups.forEach((g,j)=>{
+  const tr=cell("tr",""),th=cell("th","");th.scope="row";const slug=g.repo.slug;
+  const a=jump(g.team,"https://github.com/"+slug);a.title=slug;th.append(a,cell("small",g.repo.private?(privateStats?.repos?.[slug]?"Snapshot":"Private"):"Public"));tr.append(th);
+  weekDates.forEach((date,i)=>{
+   const v=countAt(g,i,metric),val=v??"—";
+   const text=g.team+" · "+prettyDay(date)+" – "+prettyDay(date+6*dayMs)+" · "+labels[metric]+" "+(v??"unavailable");
+   const td=cell("td",""),id="heat-"+j+"-"+i,b=createCtl(val,text,()=>pickWeek(i,slug,"#"+id));b.id=id;
+   if(v==null)b.className="missing";
+   else if(!parseInt(v,10))b.className="zero";
+   else{b.style.background=shade(v,max);b.style.color=parseInt(v,10)>Math.pow(1+.44*(Math.sqrt(max)-1),2)?"#171209":"#fff8e7"}
+   if(i===chosenWeek)b.classList.add("focusweek");
+   td.append(b);tr.append(td);
+  });
+  rows.append(tr);
+ });
+ const g=linkedGroups.find(t=>t.repo.slug===focusSlug);
+ const detail=byId("weekDetail");
+ if(g){
+  const available=keys.some(k=>countAt(g,chosenWeek,k)!=null);
+  detail.textContent=g.team+" · "+(available?keys.map(k=>labels[k]+" "+(countAt(g,chosenWeek,k)??"—")).join(" · "):g.repo.private?"Load a current private snapshot to see this week.":"No counts available this week.");
+ }else detail.textContent="Select a cell for the group’s weekly breakdown. Private repos require a local snapshot.";
+ byId("weekReload").disabled=busy;
+ const failed=linkedGroups.some(g=>!g.repo.private&&keys.some(k=>series[g.repo.slug]?.["30"]?.[k]==null));
+ byId("weekUpdate").textContent=busy?"Checking GitHub…":(checkedAt?"Checked "+checkedAt.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+" · "+(failed?"Some GitHub counts unavailable":"Public GitHub data"):"")+(privateStats?" · Private snapshot "+privateStats.asOf:"");
+}
+byId("waitingHeadline").textContent="Awaiting repository links ("+waitingGroups.length+")";
+for(const g of waitingGroups){const a=jump(g.team+" ↗",g.url);a.title=g.title+" · Drive";byId("waitingList").append(a)}
+byId("weekPrev").onclick=()=>pickWeek(chosenWeek-1);
+byId("weekNext").onclick=()=>pickWeek(chosenWeek+1);
+byId("weekReload").onclick=refreshProgress;
+function railVisible(open){
+ document.body.classList.toggle("rail-off",!open);
+ byId("progressBtn").setAttribute("aria-expanded",String(open));
+ byId("progressBtn").textContent=open?"Hide report":"Weekly report";
+}
+function changeRail(show){
+ railVisible(show);
+ requestAnimationFrame(()=>{fit();if(show&&(!checkedAt||Date.now()-checkedAt>300000))refreshProgress()});
+}
+byId("railClose").onclick=()=>{changeRail(false);byId("progressBtn").focus()};
+byId("progressBtn").onclick=()=>changeRail(document.body.classList.contains("rail-off"));
+byId("openDetails").onclick=showProgress;
+byId("privateLoad").onclick=()=>{
+ const detail=byId("loadStats").closest("details");detail.open=true;showProgress();detail.scrollIntoView({block:"nearest"});
+};
 byId("dismissProgress").onclick=()=>statsDialog.close();
-byId("syncStats").onclick=period.onchange=refreshProgress;
-filter.onchange=drawProgress;
-if(location.hash==="#progress")showProgress();
-addEventListener("hashchange",()=>{if(location.hash==="#progress")showProgress()});
+byId("syncStats").onclick=refreshProgress;
+period.onchange=filter.onchange=drawProgress;
+railVisible(!mobile.matches||location.hash==="#progress");
+addEventListener("hashchange",()=>{if(location.hash==="#progress")changeRail(true)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!statsDialog.open&&!document.body.classList.contains("rail-off")){changeRail(false);byId("progressBtn").focus()}});
+
 byId("saveHelper").onclick=()=>{
- const script="\"\"\"SASi group activity. Requires Python 3.9+ and gh auth login.\nReads GitHub metadata with your local gh session. Writes only numbers and repo IDs.\n\"\"\"\nimport json\nimport subprocess\nfrom datetime import datetime, timezone, timedelta\nfrom pathlib import Path\n\nREPOS = __PRIVATE_REPOS__\nnow = datetime.now(timezone.utc)\nsince = now - timedelta(days=30)\n\ndef iso(t):\n    return t.strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n\ndef request(repo, path):\n    result = subprocess.run([\"gh\", \"api\", \"--hostname\", \"github.com\", \"--method\", \"GET\",\n                             \"repos/\" + repo + \"/\" + path],\n                            capture_output=True, check=True, timeout=40)\n    records = json.loads(result.stdout)\n    if not isinstance(records, list):\n        raise ValueError(\"Unexpected GitHub response\")\n    return records\n\ndef activity(repo, kind):\n    dates = []\n    cutoff = None\n    query = {\"commits\": \"commits?since=\" + iso(since) + \"&until=\" + iso(now),\n             \"pushes\": \"events?\",\n             \"prs\": \"pulls?state=all&sort=updated&direction=desc\"}[kind]\n    limit = 3 if kind == \"pushes\" else 10\n    for page in range(1, limit+1):\n        items = request(repo, query + (\"&\" if not query.endswith(\"?\") else \"\") +\n                        \"per_page=100&page=\" + str(page))\n        for item in items:\n            if kind == \"commits\":\n                dates.append((item[\"commit\"][\"committer\"][\"date\"], None))\n            elif kind == \"pushes\":\n                if item[\"type\"] == \"PushEvent\":\n                    dates.append((item[\"created_at\"], None))\n            else:\n                dates.append((item[\"created_at\"], item.get(\"merged_at\")))\n        if len(items) < 100:\n            break\n        if kind != \"commits\":\n            cutoff = items[-1][\"created_at\" if kind==\"pushes\" else \"updated_at\"]\n            if cutoff < iso(since):\n                break\n    else:\n        return dates, cutoff or iso(now)\n    return dates, None\n\ndef counts(repo):\n    result = {\"7\": {}, \"30\": {}}\n    for kind in (\"commits\", \"pushes\", \"prs\"):\n        try:\n            dates, capped = activity(repo, kind)\n            for days, values in result.items():\n                start = iso(now - timedelta(days=int(days)))\n                for i, field in enumerate([\"prs\", \"merged\"] if kind==\"prs\" else [kind]):\n                    total = sum(1 for row in dates if row[i] and start <= row[i] <= iso(now))\n                    values[field] = str(total) + (\"+\" if capped and capped >= start else \"\")\n        except (KeyError, ValueError, TypeError, subprocess.SubprocessError):\n            print(repo, kind, \"unavailable. Check gh auth status and access.\")\n    return result\n\nif __name__ == \"__main__\":\n    data = {\"asOf\": iso(now), \"repos\": {repo: counts(repo) for repo in REPOS}}\n    if not any(r[\"30\"] for r in data[\"repos\"].values()):\n        raise SystemExit(\"No totals available. Check gh auth status and repo access.\")\n    dest = Path(\"sasi-counts.json\")\n    dest.write_text(json.dumps(data, indent=2), encoding=\"utf-8\")\n    print(\"Load\", dest, \"in the map's Group progress panel. Keep it private.\")\n".replace("__PRIVATE_REPOS__",JSON.stringify(groups.filter(g=>g.repo?.private).map(g=>g.repo.slug)));
+ const script="\"\"\"SASi group activity. Requires Python 3.9+ and gh auth login.\nReads GitHub metadata with your local gh session. Writes only numbers and repo IDs.\n\"\"\"\nimport json\nimport subprocess\nfrom datetime import datetime, timezone, timedelta\nfrom pathlib import Path\n\nREPOS = __PRIVATE_REPOS__\nnow = datetime.now(timezone.utc)\nmonday = now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=now.weekday())\nsince = monday - timedelta(weeks=5)\nwindows = {str(n): (now-timedelta(days=n), now) for n in (7, 30)}\nfor idx in range(6):\n    begin = since + timedelta(weeks=idx)\n    windows[begin.date().isoformat()] = (begin, min(now, begin + timedelta(weeks=1) - timedelta(seconds=1)))\n\ndef iso(t):\n    return t.strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n\ndef request(repo, path):\n    result = subprocess.run([\"gh\", \"api\", \"--hostname\", \"github.com\", \"--method\", \"GET\",\n                             \"repos/\" + repo + \"/\" + path],\n                            capture_output=True, check=True, timeout=40)\n    records = json.loads(result.stdout)\n    if not isinstance(records, list):\n        raise ValueError(\"Unexpected GitHub response\")\n    return records\n\ndef activity(repo, kind):\n    dates = []\n    cutoff = None\n    query = {\"commits\": \"commits?since=\" + iso(since) + \"&until=\" + iso(now),\n             \"pushes\": \"events?\",\n             \"prs\": \"pulls?state=all&sort=updated&direction=desc\"}[kind]\n    limit = 3 if kind == \"pushes\" else 10\n    for page in range(1, limit+1):\n        items = request(repo, query + (\"&\" if not query.endswith(\"?\") else \"\") +\n                        \"per_page=100&page=\" + str(page))\n        for item in items:\n            if kind == \"commits\":\n                dates.append((item[\"commit\"][\"committer\"][\"date\"], None))\n            elif kind == \"pushes\":\n                if item[\"type\"] == \"PushEvent\":\n                    dates.append((item[\"created_at\"], None))\n            else:\n                dates.append((item[\"created_at\"], item.get(\"merged_at\")))\n        if len(items) < 100:\n            break\n        if kind != \"commits\":\n            cutoff = items[-1][\"created_at\" if kind==\"pushes\" else \"updated_at\"]\n            if cutoff < iso(since):\n                break\n    else:\n        return dates, cutoff or iso(now)\n    return dates, None\n\ndef counts(repo):\n    result = {key: {} for key in windows}\n    for kind in (\"commits\", \"pushes\", \"prs\"):\n        try:\n            dates, capped = activity(repo, kind)\n            for days, values in result.items():\n                begin, stop = windows[days]\n                if kind == \"pushes\" and begin < now-timedelta(days=30):\n                    continue\n                start = iso(begin)\n                for i, field in enumerate([\"prs\", \"merged\"] if kind==\"prs\" else [kind]):\n                    total = sum(1 for row in dates if row[i] and start <= row[i] <= iso(stop))\n                    values[field] = str(total) + (\"+\" if capped and capped >= start else \"\")\n        except (KeyError, ValueError, TypeError, subprocess.SubprocessError):\n            print(repo, kind, \"unavailable. Check gh auth status and access.\")\n    return result\n\nif __name__ == \"__main__\":\n    data = {\"asOf\": iso(now), \"repos\": {repo: counts(repo) for repo in REPOS}}\n    if not any(r[\"30\"] for r in data[\"repos\"].values()):\n        raise SystemExit(\"No totals available. Check gh auth status and repo access.\")\n    dest = Path(\"sasi-counts.json\")\n    dest.write_text(json.dumps(data, indent=2), encoding=\"utf-8\")\n    print(\"Load\", dest, \"in the map's Group progress panel. Keep it private.\")\n".replace("__PRIVATE_REPOS__",JSON.stringify(groups.filter(g=>g.repo?.private).map(g=>g.repo.slug)));
  const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([script],{type:"text/plain"}));link.download="sasi_counts.py";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 };
 byId("loadStats").onchange=async event=>{
@@ -318,7 +535,7 @@ byId("loadStats").onchange=async event=>{
   const clean={};
   for(const {repo:r} of groups){
    if(!r?.private||!input.repos?.[r.slug])continue;
-   for(const days of ["7","30"]){
+   for(const days of ["7","30",...weekStarts(stamp.getTime()).map(dateKey)]){
     const entry=input.repos[r.slug][days];if(!entry)continue;
     for(const k of keys){
      if(!/^\d{1,10}\+?$/.test(String(entry[k])))continue;
@@ -327,7 +544,7 @@ byId("loadStats").onchange=async event=>{
    }
   }
   if(!Object.keys(clean).length)throw Error();
-  privateStats={repos:clean,asOf:stamp.toLocaleString()};byId("importNote").textContent="Loaded in this tab only. Snapshot from "+stamp.toLocaleString()+".";
+  privateStats={repos:clean,asOf:stamp.toLocaleString()};byId("importNote").textContent="Loaded in this tab only. Snapshot from "+stamp.toLocaleString()+"."+(Object.values(clean).some(t=>Object.keys(t).some(k=>k.length===10))?"":" Download the updated helper for weekly counts.");
   drawProgress();
  }catch{byId("importNote").textContent="Select a valid sasi-counts.json created by the helper."}
  event.target.value="";
@@ -376,7 +593,7 @@ function update(src){
  root.eachBefore(d=>{d.x0=d.x;d.y0=d.y;});
 }
 function fit(){
- const b=g.node().getBBox(), W=innerWidth, H=innerHeight, top=document.querySelector('header').offsetHeight+8;
+ const b=g.node().getBBox(), W=byId("tree").clientWidth, H=byId("tree").clientHeight, top=document.querySelector('header').offsetHeight+8;
  const s=Math.min(1.1,Math.max(.35,Math.min((W-80)/(b.width||1),(H-top-40)/(b.height||1))));
  svg.transition().duration(400).call(zoom.transform,d3.zoomIdentity.translate(40-b.x*s+Math.max(0,(W-80-b.width*s)/2),top+(H-top-b.height*s)/2-b.y*s).scale(s));
 }
@@ -386,6 +603,10 @@ document.getElementById("b2").onclick=()=>{setDepth(9);update(root);setTimeout(f
 document.getElementById("b3").onclick=fit;
 document.getElementById("b4").onclick=()=>document.getElementById("guide").classList.toggle("closed");
 addEventListener("resize",fit);
+mobile.addEventListener("change",e=>changeRail(!e.matches||location.hash==="#progress"));
+if(!document.body.classList.contains("rail-off"))refreshProgress();
+else drawWeekly();
+addEventListener("visibilitychange",()=>{if(!document.hidden&&!document.body.classList.contains("rail-off")&&(!checkedAt||Date.now()-checkedAt>900000))refreshProgress()});
 </script>
 </body>
 </html>
