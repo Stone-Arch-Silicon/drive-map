@@ -30,7 +30,6 @@ svg{width:100%;height:100%;cursor:grab}svg:active{cursor:grabbing}
 #guide h2{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
 #guide p{margin:4px 0;color:#cfcfcf}#guide b{color:var(--fg);font-weight:600}
 #guide.closed p{display:none}
-#progressBtn{color:var(--gold);border-color:#716035}
 #progress{background:#101010;color:var(--fg);border:1px solid #464239;border-radius:14px;width:min(1060px,94vw);max-height:90dvh;overflow:auto;padding:0;box-shadow:0 22px 90px #000b}
 #progress::backdrop{background:#000c}
 #progress .pad{padding:clamp(14px,3vw,28px)}
@@ -64,10 +63,9 @@ svg{width:100%;height:100%;cursor:grab}svg:active{cursor:grabbing}
 @media(max-width:680px){#progress th,#progress td{padding:9px 8px}#progress tbody th small{max-width:120px;white-space:normal}#progress .scroll{max-height:44dvh}#progress .pad{padding:12px}#progress .tools{gap:6px}#progress h2{font-size:20px}}
 /* Weekly activity rail */
 :root{--rail:clamp(404px,30vw,466px)}
-body:not(.rail-off) #tree,body:not(.rail-off) header{right:var(--rail)}
-body:not(.rail-off) #guide{right:calc(var(--rail) + 18px)}
+#tree,header{right:var(--rail)}
+#guide{right:calc(var(--rail) + 18px)}
 #weekly{position:fixed;inset:0 0 0 auto;width:var(--rail);z-index:4;border-left:1px solid #35332d;background:#111110;display:flex;flex-direction:column;color:var(--fg);box-shadow:-8px 0 38px #0003;font-variant-numeric:tabular-nums}
-.rail-off #weekly{display:none}
 #weekly .railBody{padding:22px 20px 14px;min-height:0;overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:#45423b #151514}
 #weekly .lineup{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #weekly .overline{color:#e4be65;letter-spacing:.15em;font:600 10px/1.4 system-ui;text-transform:uppercase}
@@ -115,13 +113,38 @@ body:not(.rail-off) #guide{right:calc(var(--rail) + 18px)}
 #weekly .railFoot p{font-size:11px}
 #weekly .railFoot .privAccess{border:0;background:transparent;padding:0;color:#e6c577;font-size:12px}
 @media(max-width:880px){
- body:not(.rail-off) #tree,body:not(.rail-off) header{right:0}
- body:not(.rail-off) #guide{right:14px}
- #weekly{width:min(100%,436px);box-shadow:-18px 0 70px #000b}
- #weekly .railBody{padding:16px 14px}
- #weekly .railFoot{padding:12px 14px}
+ :root{--report-height:54vh;--report-height:54dvh}
+ #tree{right:0;bottom:var(--report-height)}
+ header{right:0;padding:10px 14px}
+ h1{font-size:18px}
+ .sub{display:none}
+ .bar{gap:5px;margin-top:5px}
+ .bar button{padding:4px 8px;font-size:11.5px}
+ #guide{bottom:calc(var(--report-height) + 8px);right:12px;max-height:calc(100dvh - var(--report-height) - 18px);overflow:auto}
+ #guide.closed{display:none}
+ #weekly{inset:auto 0 0;width:100%;height:var(--report-height);border:0;border-top:1px solid #514528;box-shadow:0 -5px 20px #0004}
+ #weekly h2{font-size:17px;margin:0}
+ #weekly .overline{display:none}
+ #weekly p{font-size:11px;margin:3px 0}
+ #weekly .reportHead{margin:8px 0;padding:7px 0}
+ #weekly .totals{margin-top:6px}
+ #weekly .totals b{font-size:15px}
+ #weekly .railBody{overscroll-behavior:contain}
+ #weekly .railFoot button{padding:5px 8px}
+ #weekly .railFoot p{font-size:10px}
+ #weekly .railFoot{padding:7px 12px}
+ #weekly .railBody{padding:10px 14px}
+ #weekly table{border-spacing:4px 3px;margin-top:0}
+ #weekly .weekpick{padding:0}
+ #weekly .totals button{gap:1px}
  #weekly .totals button{padding:8px 4px;font-size:10px}
  #weekly td button{height:32px;font-size:11px}
+}
+@media(max-width:880px) and (max-height:540px){
+ #weekly{overflow-y:auto;display:block}
+ #weekly .railBody{overflow:visible}
+ header h1{display:none}
+ header{padding:3px 8px}
 }
 @media(max-width:380px){#weekly .railBody{padding:13px 8px}#weekly .railFoot{padding:12px 8px}#weekly .railFoot button{padding:7px 9px}#weekly .lineup{gap:5px}#weekly .totals button{letter-spacing:-.2px}}
 
@@ -131,13 +154,12 @@ body:not(.rail-off) #guide{right:calc(var(--rail) + 18px)}
 <header>
 <h1>Stone Arch Silicon <span>map</span></h1>
 <div class="sub">Everything SASi keeps, in one tree. Click a gold dot to open or close a branch, click a name to go there, drag to move, scroll to zoom. Drive links only open if you already have access.</div>
-<div class="bar"><button id="progressBtn" type="button" aria-controls="weekly">Weekly report</button><button id="b1">Main branches</button><button id="b2">Open everything</button><button id="b3">Recenter</button><button id="b4">Where do I put...</button></div>
+<div class="bar"><button id="b1">Main branches</button><button id="b2">Open everything</button><button id="b3">Recenter</button><button id="b4">Where do I put...</button></div>
 </header>
 <aside id="weekly" aria-labelledby="weekTitle">
  <div class="railBody">
   <div class="lineup">
    <div><div class="overline">04 Projects &nbsp; / &nbsp; GitHub</div><h2 id="weekTitle">Weekly activity</h2></div>
-   <button class="iconbtn" type="button" id="railClose" aria-label="Hide weekly report">×</button>
   </div>
   <p id="weekCoverage"></p>
   <section class="reportHead" aria-label="Selected week">
@@ -402,7 +424,6 @@ function showProgress(){
 // Disjoint Monday-based buckets share a single pull of each GitHub feed.
 const weekMs=7*dayMs, labels={commits:"Commits",pushes:"Pushes",prs:"PRs opened",merged:"Merged"};
 const linkedGroups=groups.filter(g=>g.repo),waitingGroups=groups.filter(g=>!g.repo);
-const mobile=matchMedia("(max-width:880px)");
 const dateKey=t=>new Date(t).toISOString().slice(0,10);
 const prettyDay=t=>new Date(t).toLocaleDateString("en-US",{timeZone:"UTC",month:"short",day:"numeric"});
 function weekStarts(t){
@@ -499,17 +520,6 @@ for(const g of waitingGroups){const a=jump(g.team+" ↗",g.url);a.title=g.title+
 byId("weekPrev").onclick=()=>pickWeek(chosenWeek-1);
 byId("weekNext").onclick=()=>pickWeek(chosenWeek+1);
 byId("weekReload").onclick=refreshProgress;
-function railVisible(open){
- document.body.classList.toggle("rail-off",!open);
- byId("progressBtn").setAttribute("aria-expanded",String(open));
- byId("progressBtn").textContent=open?"Hide report":"Weekly report";
-}
-function changeRail(show){
- railVisible(show);
- requestAnimationFrame(()=>{fit();if(show&&(!checkedAt||Date.now()-checkedAt>300000))refreshProgress()});
-}
-byId("railClose").onclick=()=>{changeRail(false);byId("progressBtn").focus()};
-byId("progressBtn").onclick=()=>changeRail(document.body.classList.contains("rail-off"));
 byId("openDetails").onclick=showProgress;
 byId("privateLoad").onclick=()=>{
  const detail=byId("loadStats").closest("details");detail.open=true;showProgress();detail.scrollIntoView({block:"nearest"});
@@ -517,10 +527,6 @@ byId("privateLoad").onclick=()=>{
 byId("dismissProgress").onclick=()=>statsDialog.close();
 byId("syncStats").onclick=refreshProgress;
 period.onchange=filter.onchange=drawProgress;
-railVisible(!mobile.matches||location.hash==="#progress");
-addEventListener("hashchange",()=>{if(location.hash==="#progress")changeRail(true)});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!statsDialog.open&&!document.body.classList.contains("rail-off")){changeRail(false);byId("progressBtn").focus()}});
-
 byId("saveHelper").onclick=()=>{
  const script="\"\"\"SASi group activity. Requires Python 3.9+ and gh auth login.\nReads GitHub metadata with your local gh session. Writes only numbers and repo IDs.\n\"\"\"\nimport json\nimport subprocess\nfrom datetime import datetime, timezone, timedelta\nfrom pathlib import Path\n\nREPOS = __PRIVATE_REPOS__\nnow = datetime.now(timezone.utc)\nmonday = now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=now.weekday())\nsince = monday - timedelta(weeks=5)\nwindows = {str(n): (now-timedelta(days=n), now) for n in (7, 30)}\nfor idx in range(6):\n    begin = since + timedelta(weeks=idx)\n    windows[begin.date().isoformat()] = (begin, min(now, begin + timedelta(weeks=1) - timedelta(seconds=1)))\n\ndef iso(t):\n    return t.strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n\ndef request(repo, path):\n    result = subprocess.run([\"gh\", \"api\", \"--hostname\", \"github.com\", \"--method\", \"GET\",\n                             \"repos/\" + repo + \"/\" + path],\n                            capture_output=True, check=True, timeout=40)\n    records = json.loads(result.stdout)\n    if not isinstance(records, list):\n        raise ValueError(\"Unexpected GitHub response\")\n    return records\n\ndef activity(repo, kind):\n    dates = []\n    cutoff = None\n    query = {\"commits\": \"commits?since=\" + iso(since) + \"&until=\" + iso(now),\n             \"pushes\": \"events?\",\n             \"prs\": \"pulls?state=all&sort=updated&direction=desc\"}[kind]\n    limit = 3 if kind == \"pushes\" else 10\n    for page in range(1, limit+1):\n        items = request(repo, query + (\"&\" if not query.endswith(\"?\") else \"\") +\n                        \"per_page=100&page=\" + str(page))\n        for item in items:\n            if kind == \"commits\":\n                dates.append((item[\"commit\"][\"committer\"][\"date\"], None))\n            elif kind == \"pushes\":\n                if item[\"type\"] == \"PushEvent\":\n                    dates.append((item[\"created_at\"], None))\n            else:\n                dates.append((item[\"created_at\"], item.get(\"merged_at\")))\n        if len(items) < 100:\n            break\n        if kind != \"commits\":\n            cutoff = items[-1][\"created_at\" if kind==\"pushes\" else \"updated_at\"]\n            if cutoff < iso(since):\n                break\n    else:\n        return dates, cutoff or iso(now)\n    return dates, None\n\ndef counts(repo):\n    result = {key: {} for key in windows}\n    for kind in (\"commits\", \"pushes\", \"prs\"):\n        try:\n            dates, capped = activity(repo, kind)\n            for days, values in result.items():\n                begin, stop = windows[days]\n                if kind == \"pushes\" and begin < now-timedelta(days=30):\n                    continue\n                start = iso(begin)\n                for i, field in enumerate([\"prs\", \"merged\"] if kind==\"prs\" else [kind]):\n                    total = sum(1 for row in dates if row[i] and start <= row[i] <= iso(stop))\n                    values[field] = str(total) + (\"+\" if capped and capped >= start else \"\")\n        except (KeyError, ValueError, TypeError, subprocess.SubprocessError):\n            print(repo, kind, \"unavailable. Check gh auth status and access.\")\n    return result\n\nif __name__ == \"__main__\":\n    data = {\"asOf\": iso(now), \"repos\": {repo: counts(repo) for repo in REPOS}}\n    if not any(r[\"30\"] for r in data[\"repos\"].values()):\n        raise SystemExit(\"No totals available. Check gh auth status and repo access.\")\n    dest = Path(\"sasi-counts.json\")\n    dest.write_text(json.dumps(data, indent=2), encoding=\"utf-8\")\n    print(\"Load\", dest, \"in the map's Group progress panel. Keep it private.\")\n".replace("__PRIVATE_REPOS__",JSON.stringify(groups.filter(g=>g.repo?.private).map(g=>g.repo.slug)));
  const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([script],{type:"text/plain"}));link.download="sasi_counts.py";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
@@ -603,10 +609,8 @@ document.getElementById("b2").onclick=()=>{setDepth(9);update(root);setTimeout(f
 document.getElementById("b3").onclick=fit;
 document.getElementById("b4").onclick=()=>document.getElementById("guide").classList.toggle("closed");
 addEventListener("resize",fit);
-mobile.addEventListener("change",e=>changeRail(!e.matches||location.hash==="#progress"));
-if(!document.body.classList.contains("rail-off"))refreshProgress();
-else drawWeekly();
-addEventListener("visibilitychange",()=>{if(!document.hidden&&!document.body.classList.contains("rail-off")&&(!checkedAt||Date.now()-checkedAt>900000))refreshProgress()});
+refreshProgress();
+addEventListener("visibilitychange",()=>{if(!document.hidden&&(!checkedAt||Date.now()-checkedAt>900000))refreshProgress()});
 </script>
 </body>
 </html>
